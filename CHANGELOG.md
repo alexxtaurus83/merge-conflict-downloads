@@ -2,6 +2,22 @@
 
 Technical notes for engineers: what changed in the code of each version. The source code is not in this repository.
 
+## [1.4.1] - 2026-12-27
+
+### Added
+- `ci/windows/check_msi.ps1`: the packaging fails when the MSI could not update an installed game.
+- Developer settings checkbox "FPS Counter" (Graphy, `FpsCounterService`) for the Editor and test builds; release builds never show it.
+- Release builds check that the public downloads repository holds only its two files and three documents (`downloads_repo.sh check`).
+
+### Changed
+- Tests in the Editor never use the live server (`EditorLiveServer`, was `GameConfigEditorRequests`), and their online server runs in Development mode. Normal Play in the Editor stays on production.
+
+### Fixed
+- 17 layout scripts ignored size changes in release builds, because Unity could not find their renamed `OnRectTransformDimensionsChange`: wide ByteCode tanks, window and browser resize, safe area.
+- The MSI finds an installed version of either scope and updates it in its folder, for the same users. Before, 1.4 was installed beside 1.3.2.
+- Skill callout glow drawn 10 units outside the card.
+- `ci/start_runner.ps1` waits for a closing runner, tries twice, and stops when none is online.
+
 ## [1.4] - 2026-12-27
 
 ### Added
