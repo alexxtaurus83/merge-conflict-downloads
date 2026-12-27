@@ -1,0 +1,186 @@
+# Changelog
+
+Technical notes for engineers: what changed in the code of each version. The source code is not in this repository.
+
+## [1.4] - 2026-12-27
+
+### Added
+- Cloud save on Android (`CloudSave/`, Google Play Saved Games): campaign, counters, achievements and a few marks; read at startup (load step 65, 3 s limit), a later answer is applied in a calm moment, every upload reads and merges first. iOS, Windows, WebGL and the Editor have an empty backend.
+- Windows: Exit button in the main menu, Graphics setting Full screen / In a window / Phone window (`WindowModeService`, `WindowSizeRules`), resizable window that fits the layout again (`ResponsiveLayoutService.Refit`).
+- Rating question after a finished product, until the player has rated; the tutorial product does not ask (`RatePromptService`); store links behind `Base/StoreRating` for Google Play, App Store and Microsoft Store.
+- MSIX package: Russian resources and the Store tile sizes.
+- Average frame rate of each match in the log of test builds (`[FrameRate]`, `MatchFrameRateService`).
+- `attax_build_desktop` builds and wires the Windows controls.
+- 17 shader effects for moves, captures, skills, freeze and Final Round (`Animations/BoardFx/`, `Shaders/BoardFx/`), pooled quads and spark meshes; chips appear, leave and flip under them (`ChipReveal`).
+- Graphics setting Board effects: Automatic / High / Low (`EffectsLevelService`); Automatic goes to Low for good on a phone whose match averages below 26 fps.
+- `attax_build_board_fx`, `attax_fx_preview`.
+- Release builds publish the Play-signed APK and the MSI in the public repository `merge-conflict-downloads` (`ci/downloads_repo.sh`, input `public_download`).
+
+### Changed
+- `PlayGamesSettings.asset` is built into Android only (`PlayGamesSettingsStash`).
+- The chips of a capture flip at the second of its two strikes instead of after it.
+- One platform sign-in per run, shared by achievements and the cloud save (`PlatformSignIn`); `CalmMomentWatcher` is shared by the config refresh and the cloud save.
+- In a desktop window an online match reloads only after 10 s away.
+- The Leaderboard button shows only while Google Play / Game Center can open its board.
+
+### Removed
+- `OrbitalLaserCaptureFx` and the procedural effects of the skills.
+
+### Fixed
+- Tank liquid kept the size from before the layout pass, and its bubbles covered only a part of a wide tank.
+
+## [1.3.2] - 2026-12-26
+
+### Added
+- A newer config is applied without a restart: after a return to the app it waits until no match, online lobby or room, tutorial or intro runs, then loads behind the loading screen; a rules mismatch at sign-in refreshes once and retries once.
+- AI ability limits per match (`maxCastsPerMatch`): casts are counted per AI side and cleared at every match start.
+- Telemetry batches carry the protocol version, the config revision and its source.
+- `attax_game_config_validate`: checks AttaxShared's `game-config` with the game's validator and writes `validated.json`.
+- The config check replays the scripted first match and rejects rules that break it.
+- Test runs and the playtest driver do not ask the server for a config; the server build watch includes `game-config`.
+- Unity build workflows compare the exported game config with the live one before the build (`ci/check_game_config.sh`): a release build fails on a difference unless `allow_config_difference` is set, other builds warn.
+
+### Changed
+- Pointed the default production server URL (`online-config.json` and `OnlineConfig.serverBaseUrl`) to `https://www.evial.dev` (dropping `:5080`).
+- Online timings moved from `online-config.json` to the exported `online-timings.json`; `online-config.json` keeps the server address and protocol client version.
+- The version label names the protocol: `v<version> · P4 · <sha> · <time>`; the Editor reads the version from `VERSION`.
+- Campaign screens read the levels from `CampaignService` instead of keeping a copy; a hint cap below the current pool no longer takes hints away on a win.
+
+## [1.3.1] - 2026-12-26
+
+### Changed
+- The Progress popup has one Achievements and one Leaderboard button: each opens Google Play / Game Center when the platform is signed in, online and has the ids (achievements, board), and the built-in page otherwise; the "Platform awards" and "Platform ranking" buttons are gone.
+- The Campaign project sheet uses the shared `ModalWindow` transition: it slides, fades and plays the popup sounds when it opens and closes.
+- Classic menu chips: two layers instead of three, and only the near one collides (`MenuLayerConfig.collides`).
+- ASTC (Android, iOS) and BC7 (WebGL) overrides for 99 sprites, chips, skill icons, targets, ice and portrait capped at 256 px: 43.2 MB of RGBA32 is now 4.4 MB on Android and 7.4 MB on a BC7 GPU; Android bundles `ataxx` 7.9 -> 0.74 MB, `achievementicons` 6.5 -> 0.95, `boardpreviews` 2.3 -> 0.14.
+- The 30 match tracks moved from the `Sound` group to `GameplayMusic`, one bundle each (`sound` 31.7 -> 0.97 MB on Android); a WebGL override (AAC 0.2) brings them from 66.2 to 49.9 MB.
+- The Campaign music loop is 83 s instead of 19 s and joins on a full phrase.
+
+### Fixed
+- The built-in achievement toast shows only when the platform does not announce the unlock itself (`IPlayerProgression.PlatformAnnounces`).
+- Forced store update: a check that got no answer within the 3 s loading limit is repeated behind the menu with a 30 s limit, and again on any return to the app; an available update also blocks when Google Play refuses its own update screen (UPDATE opens the store page); Google Play's answer or refusal is logged.
+- Classic menu chips: opposite-colour contacts bounced without a capture because of a per-layer strike limit and cooldown; both are removed.
+
+## [1.3] - 2026-12-25
+
+### Added
+- Built-in Achievements and Leaderboard pages in the Progress popup (`attax_build_progress_screens`), 39 achievement icons in the `AchievementIcons` Addressables group (`attax_achievement_icons`).
+- Board selection shows the project name of the selected board under the title, in the current language and text mode (`BoardSelectModalDataModel.boardName`).
+- Toast for an achievement unlocked on this device, held until the match ends or is left (`PlayerProgressLogic.AnnounceUnlocks`, `ui.toast.achievement`); records merged from the server show none.
+- One progress entry point `IPlayerProgression` with pluggable providers (Attax server, Google Play / Game Center): coalesced retrying sync, union merge, per-guest acknowledgment, cached board, native account owner marker.
+- Client for protocol 3: platform-name, progress and clean-wins leaderboard routes (native and WebGL), `OnlineSession.EnsureAuthenticatedAsync` for REST without a hub.
+- `Sync-Achievements.ps1` writes the server's achievement key allowlist.
+- Classic mode product themes: per-product board cell sheets and falling icons in every match mode (`SpriteRainFx`, `ProductThemes` Addressables group, on demand), the same icons on the result banner, product emblems on the Campaign Map and Repo sheet, five saved icons per project (`attax.campaign.projectThemeIconIds`), and an own icon for each of the 30 projects on the Map (`ProjectIcons` Addressables group, `Tools/generate_project_icons.py`). The Help board diagram follows the board art. Engineer mode is unchanged.
+- Story intro video (`Assets/StreamingAssets/video/story-intro.mp4`, `StoryIntro` unit) plays once before the first Campaign entry, with SKIP and a fallback when it cannot play.
+- Desktop responsive UI layout comparison lab (`DesignMockups/DesktopLayouts/index.html`) with 5 widescreen gameplay approaches (A–E), desktop Start Menu, Campaign, Popups, and aspect-ratio viewport presets.
+- Landscape screen polish: the portrait start menu and terminal styles stay as they are, centred by `LayoutMaxWidthFitter` caps; a board list up to 1036 units wide; Tech Tree cards scaled up to 2x, as wide as the Map (`CampaignGridMath.TechScale` limit); skill details popup at 1.5x; `background-screen-landscape.png` (`Tools/generate_landscape_background.py`), Classic chip and code-rain limits scaled by area or width, rain pool top-up, parallax `referenceTileWidth` with mirrored circuit textures, and a WebGL template that widens for desktop and tablet browsers (`ResponsiveLayoutSceneBuilder.Menu.cs`).
+- Landscape gameplay layout (F · Deck R) for tablets, desktop and wide browser windows, picked once at launch (`ResponsiveLayoutService`, `ResponsiveLayoutRules`, load step 92 `loading.layout`); phones stay portrait and tablets landscape. `GameplayLayoutBinder`, a vertical bug rack, a square board map, an inline skills deck with keys 1-9 (`LandscapeSkillsCard`/`LandscapeSkillRow` prefabs) that shows the match's start state before the board reveal (`AtaxxActionExecutorService.PreviewSkillsDeck`), `attax_build_responsive_layouts`, `attax_layout_mode` (the Editor stays portrait without it), and a saved developer settings checkbox that forces landscape at the next launch (`DevSettingsDataModel.landscapeLayout`, ignored in release builds). `ProjectSettings` allows auto rotation and both landscapes.
+- WebGL GitHub Pages deployment target (`deploy_pages` / `-DeployPages`) publishing decompressed builds to `alexxtaurus83/alexxtaurus83.github.io` (`/merge-conflict/` on `gh-pages`) via SSH deploy key.
+
+### Changed
+- Public names are server-generated or the platform account name; the client sends no typed name. Protocol version 3: a server older than this is reported as out of date and progress stays on the device.
+- An expired guest is replaced only when the player opens the online lobby or the leaderboard.
+- Android packages AndroidX Fragment 1.9.2 instead of the 1.0.0 / 1.1.0 that Google Play Games asks for (`PlayGamesDependencies.xml`, resolved by EDM).
+- The ByteCode liquid fills the whole tank at any width; its full mark was fixed at the portrait width (`_FillEndInset` in `ByteCodeLiquid.shader`, `attax_liquid_preview --width`).
+- Score bar sprites have no dark edge at the ends, which looked like a gap (`Tools/generate_bytecode_tanks.py`); Campaign Map project icons are 23 units instead of 27.
+
+### Removed
+- Name entry and rename in the online lobby and their texts.
+- Home-server WebGL deployment target (`deploy_server` / `-DeployServer`), `ci/remote/*`, `ci/webgl-control.ps1`, and `ci/WebGlServer.Common.ps1`; WebGL now deploys to itch.io and GitHub Pages only.
+
+## [1.2] - 2026-12-23
+
+### Added
+- Opponent move preview in offline matches: tapping a chip of the side not to move marks its clone and jump targets with still markers in that side's colour; no action is submitted.
+- A tap on a dimmed skill shows the reason in a toast (not enough ByteCode, one skill per turn, nothing to use it on).
+- Energy icon instead of the Classic balance text (`glyph-energy.png`, TMP sprite asset `EnergyIcon`, `Tools/generate_energy_glyph.py`).
+- Audit ability (Classic name Burn; `AbilityKind` 10, `ActionKind` 9; three free levels that burn the opponent's ByteCode) in the shared engine and the game: its level button casts at once without targeting, `ability_audit` icon, AI tactician and gate (`auditDenialWeight`, `auditMinGainChips`, `auditSavingWindowCredits`, `auditKeepSurplusChips`): the AI burns only to stop a strong skill at its highest level that is worth casting on the board, and saves for its own costly skills first, `ActionError.OpponentHasNoCredits`.
+- Block III in the game: targets enemy chips and empty cells with a marker per square, its own targeting line.
+- Audit feedback: an `AuditDrain` timeline beat for every caster (one cue, `Sound.AuditDrain` = `CaptureZap` at low pitch; one `Warning` haptic; move log line with the real loss), a flash and a `-N` label on the victim's ByteCode tank (`ByteCodeDebitView`, scene layer `Board/ByteCodeDebit`), and the loss in the AI/remote callout title. Restart, surrender and screen exit clear it.
+- Simulator tooling (not part of the game): `economy-sim --allow-red` / `--allow-blue` ability level limits, economy log schema 2 (cast order, Audit burn and opponent balance), `economy_metrics.py`, Audit lines in `analyze_ability_trace.py`.
+- Campaign of 30 projects in 8 products: Phone and Weekend (projects 21-30), ten boards `story-21`..`story-30` (generator stream `Seed + 2`, boards 01-20 unchanged), their previews and Classic names (everyday things the AI can run; project 20 is Power Plant); XP growth 1.04 and budget slack 0.58.
+- Research tree of 21 nodes in 3 columns (Block III and Audit I-III added, Wall removed; `MaxTechColumns` 3) with the new unlock schedule; achievements Gold Master 30 and Full Stack 21.
+- SKILLS bar: nine ability icons in the Skills list order instead of the ByteCode number (silhouette = unresearched, blue-gray = no level affordable, full colour = affordable), one dash per researched level for two or three levels (cyan affordable, muted not) and an up chevron; with one human (AI, online, guided match) it always shows that side.
+- Skill details popup `TechTreePopup` for two entry points: a Tech card body (that level) and a Skills tile body in a match (all levels, rows above the allowance locked); fixed header, scrolling body, lock reason line.
+
+### Changed
+
+- AI plays less predictably: on 10 % of its turns it casts a random useful skill instead of the strongest one or saving (`randomCastChance`, `randomCastMinGainChips`); each match seeds the AI's skill rolls.
+- Tech Tree scrolls vertically (`ScrollRect` + `RectMask2D` under `Body/TechTree/Viewport`): 96x128 cards, one scale from the width only, opens at the bottom, a cipher reveal waits until the whole card is in view, the tutorial holds the tree at the bottom.
+- Larger touch areas for the skill level chips and the tree cards (`raycastPadding`).
+- A Story win lists only the skills that can be learned right now; the level sheet says what it opens the way to.
+- Tutorial: Human and AI names, player result text, the caption keeps clear of the targeting bar, new energy line.
+- Test runner: one batch for several EditMode fixtures, `-Recompile`, `-RerunFailed`, analyzer beside the tests; `-Fast` skips unchanged package tests and `SlowSearch`; affected-test map names methods instead of whole scenario fixtures.
+- The hidden Campaign screen no longer rebuilds its cards during matches; it rebuilds once when opened.
+- Shared bases for localized popups (`LocalizedModalLogic`) and SignalR transports (`HubTransportBase`); failures of best-effort cleanup steps and platform identity reads are now logged (`SafeCleanup`, `PlatformIdentity`).
+- `HapticFeedbackHub` keeps only the button tap; `MenuBackgroundLogic` reads its state from the models instead of copies.
+- `GameObjectPoolService` has one pool implementation for Addressable and prefab keys; prefab `PreCreate` now counts checked-out instances too.
+- A hinted chip gets a green glow behind it instead of the tone pulse on the portrait; the guided tutorial marks the exact destination of an area move.
+- Larger text in the match HUD; the dialogue Skip button is larger and always at the bottom left; the last dialogue line says Next.
+- The Campaign skills tab is labelled Learn; the first tutorial speaker is the bug checking team; surrender results say who gave up.
+- Board choice has a cut-corner selection frame; the chosen room colour has a glow of the button's shape (`glow-chamfer-white`); new room colour label; the effect strength shows its value on the right; Settings toggles without the extra frame.
+- The board outline no longer turns red with the music.
+- Move log: shorter commit and rollback lines, so they fit the log width.
+- Exported shared build: Block III also closes an empty cell; rules schema 3 (`auditBurnBonusPercent`), AI config schema 2, protocol 2; Wall removed and its enum values (`AbilityKind` 4, `ActionKind` 3) retired. Online play needs a server on protocol 2.
+- Campaign save version 2: a version-1 save starts the campaign over once; names, onboarding, settings and achievements stay.
+- `AbilityTextService` caches names per language and text mode and formats targeting lines per level and Audit amounts from the shared burn rule.
+- Ability balance checked on the 20 Campaign boards and kept: Audit 40/50/60 with burn bonus 0/30/50 %, Block III 60.
+- Saved Campaign name lists keep their order when the campaign grows and only the new slots are drawn (`CampaignService.AssignNames`); broken or oversized lists are still redrawn.
+- Skills list: every tile has level buttons (single-level skills `I`, at most 45 wide) and only they use a skill; the tile body only reads. Tech cards keep research on the research button, whose enlarged touch area no longer covers the card body (top padding -62 to -10).
+- Popup classes, views, keys (`story.tech.kind/tiers/price_note`) and event (`TechTreePopupOpenedEvent`) carry the Tech Tree popup name; stat key `wikiOpened` and achievement IDs unchanged, the achievement now says "skill description".
+- The distinct-skills achievement stat no longer counts the retired Wall bit.
+- Help, Skills page: level buttons, reading a card, the opponent's drain, and skills that need no cell.
+- The SKILLS title no longer changes while a skill is armed; the tutorial caption of the bar explains the bright icon instead of the number.
+- Campaign backdrop: one shared `UiParallaxBackdrop` follows the scroll of the open tab (`Follow`), so Learn has the parallax too.
+- Campaign Map: product title bars at alpha 0.92, a near-transparent fill (alpha 0.25) behind the projects.
+- Skills list: the balance next to the close button is gone (the tank shows it); SKILLS bar icons are 6 units apart.
+
+### Fixed
+- The targeting bar title was behind the camera (local Z), so name, price and effect were invisible; its two text lines and the Cancel button are now aligned.
+- Move log: every line follows the chip lead colour again (combo and skill lines had a fixed side colour), and a lead of a few chips is already visible.
+- A loss against the AI shows the defeat title.
+- Skill tree prices are localized; double space in the welcome line.
+- A private room that is still closing no longer wipes the next hosted room.
+- A repeated surrender sends one online resign request while the first is in flight.
+- The online domination haptic plays only when the opponent has no chips left.
+- Telemetry keeps the focus state of an app that starts in the background.
+- Closing the app in the background keeps the scheduled research notification.
+- The Hint button no longer stays disabled after the skill list was opened and closed.
+- Tests: `OnlineMatchControllerTests` and one `RegressionIncidentTests` case run in `PrefsSandbox` and no longer add online losses to the developer's save; outdated scenario assertions updated.
+
+### Removed
+- The Wall skill: tile, research node, texts, `ability_wall` address, `wall.png` and its drawing code in `Tools/generate_ability_icons.py`.
+- The Campaign Guide page (`Campaign/Wiki`, `CampaignWikiCard.prefab`, its tab, filters, strings, `ui.wikiColumns`, `playedWikiReveals`; an older v1 save still loads).
+- Dead code, `SfxCue`, interfaces without users (`IDialogueWriter`, `INavigatorBackHandler`, `ITutorialService`), `LoadPipeline.RunSync`, `commitOnly`, Map reveal keys, unused `using` lines.
+- The afford pulse of the SKILLS tab (`UiAnimations.PlayAffordPulseLoop`, its tween values) and the `READY: <NAME>` title (`abilities.tab.armed`).
+- Learned / Not learned status chip and the per-level check/lock icons of the skill popup; the separate tile price label of single-level skills.
+
+## [1.1] - 2026-12-23
+
+### Added
+- Offline exit dialog with three choices: continue, start again (no loss, no result), give up.
+- REPLAY after a Story win with 1 or 2 stars; play icon button on finished map levels.
+- Rename in the online lobby (`OnlineSession.RenameAsync`); hidden when a platform name exists.
+- 11 Classic announcer phrases, EN and RU, with 22 voice clips. Engineer keeps its own set (`.eng` rows).
+- Combo and skill lines in the move log.
+- Lobby scan band on refresh; Retro pulse on the hinted target marker.
+- Player release notes are sent to Google Play by the Android workflow.
+- Forced store update on Android and iOS (`Base/AppUpdate`, `app-update:2.1.0`): a newer store version blocks play on the loading screen; a failed check lets the player in. Editor command `attax_app_update_fake`.
+
+### Changed
+- Tutorial: 23 steps, one capture step, clearer hint text, caption changes on the accepted tap, card keeps clear of the XP header.
+- Difficulty buttons are one family with 1 to 3 bugs and pixel damage.
+- Map stages are chamfered panels with a filled title bar.
+- Star conditions on the project sheet use star icons.
+- Bug tray scanner is slower (2 s pass every 5 s) and shakes the bugs it touches.
+- Move markers have no colour animation; clone markers are still.
+- Texts: HUD label «ПРОВЕРЕНО» (Classic RU); Engineer RU 8-chip combo «ПОЛНАЯ ПЕРЕЗАПИСЬ», new clip.
+
+### Fixed
+- Blue and Red clocks always add up to the match time.
+- Endless tween loops left by the bug tray after a restart from a tween callback.
+- Text mode popup: the selection frame has the card's cut corners.
+
+## [1.0] - 2026-12-23
+
+- First release for closed testing on Google Play (build 94).
