@@ -2,6 +2,38 @@
 
 Technical notes for engineers: what changed in the code of each version. The source code is not in this repository.
 
+## [1.4.3] - 2026-12-27
+
+### Added
+- ByteCode collection: `CodeStreamFx` with `CodeStream.shader` throws 10 "0x4F" codes out of every captured chip and 5 out of a mark, one mesh per cell. The balance rises with every code (`ByteCodeService.SettlePart`); the total time stays 1.46 s. `CollectSettings.codesPerChip` is the one number for the amount of codes.
+- Marks on the board are drawn by `BoardMark.shader` (`BoardMarkView`): a locked cell for Blue, a glitch bug for Red, each with its own way to appear, rest and leave. `MarkerEffects` works with an `IMarkerLook`; the BUGS tray keeps its look (`PixelMarkerLook`).
+- `EffectsLevelRules.MobileFrameRate` sets the phone frame rate with the graphics quality: 60 fps on High and 30 on Low, or the lowest rate that divides the screen refresh rate (`Screen.currentResolution.refreshRateRatio`) and is not below 60 or 30 (60 Hz 60/30, 90 Hz 90/30, 120 Hz 60/30, 144 Hz 72/36). `EffectsLevelService` sets it again when the game gets the focus back. Windows follows vSync, the web build follows the browser. `Time.fixedDeltaTime` is unchanged: nothing uses FixedUpdate or physics.
+
+### Changed
+- Graphics setting "Board effects" is now "Graphics quality" with High (default) and Low. A stored 0 (Automatic) becomes High.
+- Toggle "Screen shake" is now "Shakes and flashes", saved as `reduceMotion` (true = off) instead of `disableBugArrivalScreenShake`. An old true is carried over by `GraphicsSettingsMigration.ReadLegacyShakeOff`. Off stops the board shake, the full-screen glitch, the hit shake, the colour split and lightning flash of single chips, the bug slot shake, the skill card spin and end shake, the flicker and glitch of big titles and the Defeat window flicker. Lengths and callbacks stay the same.
+
+### Removed
+- `ImageDOCrossfade` with its pooled prefab `FxCrossfadeImage`: where no digital side change is drawn (very fast AI matches), the chip swaps its picture in the middle of the shake. Mark sprites `ai-agent-mark` and `engineer-mark` with their Addressables entries.
+- Automatic level with its 26 fps rule (`EffectsLevelRules.LowBelowFps`) and the device mark `attax.effects.auto_low`. `MatchFrameRateService` only writes the log of test builds now.
+
+### Fixed
+- Soft Glow (`CrtRendererFeature.AfterglowFrameScale`) depended on the frame rate: its trail fades by time now, so it has the same length at 30 and 60 FPS.
+
+## [1.4.2] - 2026-12-27
+
+### Added
+- Promo videos (Editor only): Evial Games logo at the end and watermark on every movie, gameplay footage with the 1.4.2 effects (the older footage is removed), landscape 1920x1080 movie `human_vs_ai_wide_28s` for the Microsoft Store.
+
+### Changed
+- Chips captured by Blue change sides block by block (`BoardFxChipMode.Blocks`), like chips captured by Red. The strikes and sounds stay as they were.
+
+### Fixed
+- Captured chips were drawn off the centre of their cell while they changed sides: the hit shake moves the chip's image and could still run when `ChipReveal` placed the drawn chip. The shake now ends first (`ChipFx.StopShake`).
+- Captures of 3 and more chips: the board shook, but the chips that change sides are drawn on `FxLayer`, which stood still. They were drawn up to 3.5 units off their cell and jumped back at the end. `BlockedDropFx.ShakeBoard` now moves the effect layer with the board.
+- Memory in a match rose from 40 MB to about 700 MB and stayed there: every search worker (one per core, one set for the AI and one for hints) held a 40 MB table. `CreateEngine` now asks for 2.6 MB tables (`AIEngineConfig.TableEntries`, new in AttaxShared). The AI plays the same moves (`SearchTableSizeTests`).
+- Memory after a match: the AI search tables of finished matches stayed until the next garbage collection, which does not run while nothing allocates. `AtaxxGameManagerLogic.FreeSearchMemory` collects once after the engines of a match are released.
+
 ## [1.4.1] - 2026-12-27
 
 ### Added
