@@ -2,6 +2,22 @@
 
 Technical notes for engineers: what changed in the code of each version. The source code is not in this repository.
 
+## [1.4.5] - 2026-12-29
+
+### Changed
+- Graphics quality Low also turns off CRT and the blur behind popups; the dark backdrop of each popup stays (`PostProcessingHelperService.SetHighQuality`).
+- CRT always runs at 100% on High. The Signal Glitch of the Defeat popup stays on High and is off on Low.
+- `run_windows_il2cpp_build.ps1` publishes the MSI of a release build only to the public downloads repository, and the MSIX only to this one. The MSI of a test build stays on the PC.
+- Settings: Graphics quality is locked during a match like Language, Hero and Classic story (it was accepted and applied only after the match). A tap on a locked row shows a toast (`PlayerSettingsLogic.RefuseDuringMatch`), and the rows unlock when the match ends while the popup is open.
+- ByteCode collection is livelier: codes and energy icons pop out, circle the chip and fly on their own arcs with different speed, size and tilt; hex digits keep changing (`_Live` in `CodeStream.shader`, values in `CollectSettings`). Arrival and payment times are the same.
+
+### Removed
+- Settings > Graphics: the Screen effect and Screen effect strength rows, their saved fields, and the RF Interference and Phosphor Afterglow effects with their per-camera history texture. Old saves load; the two fields are ignored.
+- The Windows Mono pipeline: `windows-build.yml`, `run_windows_build.ps1`, `WindowsCiBuild` and the `windows` platform of the runner scripts. Windows builds are IL2CPP now.
+
+### Fixed
+- `run_windows_il2cpp_build.ps1` builds the newest `develop` from GitHub by default. The old default, `HEAD`, rebuilt the commit of the last build.
+
 ## [1.4.4] - 2026-12-28
 
 ### Added
