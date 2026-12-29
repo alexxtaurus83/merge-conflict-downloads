@@ -2,6 +2,57 @@
 
 Technical notes for engineers: what changed in the code of each version. The source code is not in this repository.
 
+## [1.4.4] - 2026-12-28
+
+### Added
+- Three Russian publication drafts covering both storytelling modes and the full game.
+- Cloud save file: `campaignChangedAtUtc`, the time of the last campaign change. The format version stays 1; older games ignore the field.
+- `TweenSlot`, `TweenGroup.TrackWithRelease`, `ReloadScreen` and `HeroSpriteFeed.For` replace repeated tween, pool and loading-screen code.
+- `.agents/redpolitika.md`: house style of the Russian and English texts.
+- Android: a signed-out player is asked once on the menu whether to sign in (`SignInPromptService`). Platforms with their own question (Game Center) or without a sign-in ask nothing.
+- Windows: the copy from the Microsoft Store asks the Store for updates and blocks until the player updates, as on phones (`MicrosoftStoreUpdateSource`). The MSI copy asks nothing. The Rate button and the rating question work in the Store copy.
+
+### Changed
+- All eight string tables edited in English and Russian for both text modes: active verbs, contractions, sentence case, and errors that name the event and the next step.
+- Classic Russian first-capture line is neutral now, "ПЕРВЫЙ ЗАХВАТ", with a new voice clip (`vo_announcer_classic_first_strike_ru.wav`).
+- ByteCode collection in Classic mode throws the energy icon of the tank, light blue or red by side, instead of the "0x4F" codes (`_Icon` and `_IconTex` in `CodeStream.shader`); Engineer keeps the codes.
+- The Red capture lightning is 1.5 times thicker (`LightningSettings.CaptureStyle`).
+- `IPlatformProgressService` also gives the account id, the account name and their source, so a new store needs one class; the platform checks in `DisplayNameSelection` and the progress provider are gone.
+- Achievement texts use the words of the game (opponent, skill, противник, умение).
+- Addressables group `ProductThemes` is one bundle instead of 128, on every platform.
+- CI launchers return after dispatch, keep separate SSH logs and check runner startup every 10 seconds.
+- CI reads respect GitHub rate limits and reuse release assets when checking public downloads.
+- Project Auditor cleanup: replaced `System.Linq` queries across runtime and startup scripts with direct loops, sorting and spans, switched `ShaderFxGraphic.SetSource` from `shaderKeywords` to `enabledKeywords`, removed cold boxing in version/snapshot formatting, enabled URP 2D shader variant stripping, and capped the Android adaptive icon layers at 512.
+- Graphics quality Low also turns off Bloom and film grain. Phone browsers draw at 2x resolution at most.
+- AI: a table entry needs 24 instead of 40 bytes and the board is not copied per root move; `MoveParityTests` in AttaxShared pins the same moves.
+- Less work per frame: no 49 unused objects at start, rain text and ability tiles are refreshed only when they change.
+- Telemetry on WebGL sends through the same REST client as the rest of the game.
+
+### Removed
+- Dead code found by the audit: tutorial trigger engine and target click, unused dialogue parts, on-screen debug log, unused playtest members and localization keys, finished one-shot scene builders, package installers, the graphics migration from before 1.0.
+- Package `com.coffee.ui-particle`, three empty Addressables groups, the entries `BoardCell`, `BoardGraphNode` and `FxReviewIcon`, and eight unused assets.
+- Orphaned `MonitoringSettings.asset` and `SaveablePrefabs.asset` from `Assets/Resources/`.
+
+### Fixed
+- Android: a copy that Google Play did not install has no Google features and never opens a Google window (`GooglePlayInstall`). The Play Games SDK started by itself before the game; `GooglePlayCopyInit` starts it now, only in a copy from Google Play.
+- Android: the public APK did not start without a Google account, because Google Play adds an installer check to the APK it signs. The public APK is now our own, from the same build; the old one must be uninstalled first.
+- Android: Play Games no longer asks a player without a profile to create one at the start (`SUPPRESS_GAME_PROFILE_CREATION`).
+- Sound effects kept playing after the game lost focus: focus ducking covers the six one-shot voices too, and the web build also listens to the page visibility events.
+- The last sounds of a match played on over the menu: `ClearToMenu` stops them.
+- Board effects drew their gap light and the Final Round twinkle outside the board and over void cells: the shader gets the board origin and a mask of the existing cells.
+- ByteCode codes were hidden behind some cells on their way to the tank: the mesh told the canvas an area of one cell instead of the whole flight.
+- Builds made with `-nographics` had no blur behind popups: `m_StripUnusedPostProcessingVariantsAndResources` stays off, because the check finds no blur support without a graphics device.
+- Cloud save: a match that changed only counters made an older campaign the newer one, and it could replace the campaign of another device.
+- Cloud save: the number of used skills was not counted again after a merge.
+- Online: after a return from the background with a failed resync the board could stay half drawn. A game end that arrives after a missed update is shown at once.
+- Online: reconnecting waits longer after every failed try instead of trying without a pause.
+- WebGL: a switch to another tab was reported as an abandoned match; only leaving the page is.
+- ByteCode: the 3 s recovery timer of an earlier move could cut the codes of the next move.
+- Campaign: a live config with a lower hint limit no longer takes hints away; research keeps its length after the device clock is set back; a save of another version is backed up before the campaign starts over.
+- CI: the local Windows build cleans its worktree before it switches commits; a file left by the last build stopped it.
+- Loading warnings stay for 3 s with translated text; research messages wait until the menu shows.
+- Two quick taps on a locked board no longer leave the card shifted. A music change during a fade no longer changes the volume of the new track.
+
 ## [1.4.3] - 2026-12-27
 
 ### Added
