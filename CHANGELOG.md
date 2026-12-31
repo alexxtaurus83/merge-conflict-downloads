@@ -2,6 +2,24 @@
 
 Technical notes for engineers: what changed in the code of each version. The source code is not in this repository.
 
+## [1.4.6] - 2026-12-29
+
+### Added
+- The game asks before it closes: Exit on Windows, Back on Android and Escape on the main menu (`StartMenuLogic.QuitGame`, tag `quit-game`).
+- Browser: an Exit button on the main menu. It saves and opens the itch.io page of the game again, which ends full screen; on other sites it opens `closed.html` of the WebGL template (`WebGlPageBridge.Leave`).
+- Vibration in three more places: the energy of your action reaches the tank, a name finishes decoding in the campaign, an online match is found.
+- Settings > General has **About** (`AppPopup.About`): studio logo, version and links to the website, contact, privacy policy and terms on evial.dev in the game language; Android and iOS add `?app=1` to the website and contact links.
+- **Licenses** popup (`AppPopup.Licenses`), readable offline: `Assets/Jsons/third-party-licenses.txt`, written from the portal's list and texts by `attax_licenses_import`.
+- The loading screen shows the Evial Games logo at the bottom. The scene objects are built by `attax_build_about`.
+
+### Changed
+- Vibration uses RichHaptic 0.1.0 (MIT) instead of NativeHaptics (LGPL); `RichHapticAdapter` keeps the length and strength of our Android pulses.
+- The interface font is JetBrains Mono (`JetBrainsMono-UI SDF`, `JetBrainsMono-UI-Bold SDF`, same GUIDs) instead of Consolas, whose license does not allow it in a game. The face scale 0.9162 keeps the width and line height of every text. The falling code of the ByteCode tanks uses it too.
+
+### Removed
+- `IosXcodePostprocessor`: RichHaptic links CoreHaptics itself.
+- `THIRD-PARTY-NOTICES.md`: the licenses are a page of the portal now (`/<lang>/merge-conflict/licenses/`).
+
 ## [1.4.5] - 2026-12-29
 
 ### Changed

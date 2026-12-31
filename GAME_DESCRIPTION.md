@@ -52,11 +52,10 @@ Fast to learn, hard to master: two moves, one capture rule, nine skills.
 
 | Mode | What it is |
 |---|---|
-| **Story campaign** | 30 projects across 8 products, each on its own hand-made board. Earn stars and XP, and grow the Tech Tree. |
+| **Story campaign** | 30 projects across 8 products, each on its own board. Earn stars and XP, and grow the Tech Tree. |
 | **Skirmish** | A quick match against an AI with three difficulty tiers, with or without AI skills. |
 | **Local PvP** | Two players, one screen. |
 | **Online** | Real-time matches through a lobby or a private room code, with a turn clock. |
-| **AI vs AI** | Watch two engines duel at any speed. |
 
 Skirmish, Local PvP and Online open after the first Story project.
 
@@ -96,10 +95,10 @@ Merge Conflict looks like a late-night code review on a retro-future developer c
 | | |
 |---|---|
 | **Genre** | Tactical board game, Ataxx-style, with skills |
-| **Board** | 7×7, 30 hand-made shapes |
+| **Board** | 7×7, 30 shapes |
 | **Story** | 8 products, 30 projects, 2 narrators (Engineer and Classic) |
 | **Skills** | 9, most with 3 levels, in a 21-card Tech Tree |
-| **Modes** | Story, Skirmish, Local PvP, Online, AI vs AI |
+| **Modes** | Story, Skirmish, Local PvP, Online |
 | **Languages** | English, Russian |
 | **Play** | In the browser (itch.io), on Android and on Windows; an iOS version is planned |
 
@@ -159,7 +158,6 @@ Merge Conflict looks like a late-night code review on a retro-future developer c
 | **Схватка** | Быстрый матч против ИИ трёх уровней сложности, с умениями ИИ или без. |
 | **Игра вдвоём** | Двое игроков за одним экраном. |
 | **Онлайн** | Матчи в реальном времени через лобби или код приватной комнаты, с таймером хода. |
-| **ИИ против ИИ** | Смотрите дуэль двух движков с любой скоростью. |
 
 Схватка, игра вдвоём и онлайн открываются после первого проекта истории.
 
@@ -199,10 +197,10 @@ Merge Conflict выглядит как ночное ревью кода на к�
 | | |
 |---|---|
 | **Жанр** | Тактическая настолка в духе Ataxx с умениями |
-| **Поле** | 7×7, 30 сделанных вручную форм |
+| **Поле** | 7×7, 30 форм |
 | **История** | 8 продуктов, 30 проектов, 2 рассказчика («Инженер» и «Классический») |
 | **Умения** | 9, у большинства 3 уровня, в дереве из 21 карточки |
-| **Режимы** | История, Схватка, Игра вдвоём, Онлайн, ИИ против ИИ |
+| **Режимы** | История, Схватка, Игра вдвоём, Онлайн |
 | **Языки** | Английский, русский |
 | **Где играть** | В браузере (itch.io), на Android и на Windows; версия для iOS планируется |
 
