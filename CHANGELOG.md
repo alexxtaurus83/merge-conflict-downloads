@@ -2,6 +2,20 @@
 
 Technical notes for engineers: what changed in the code of each version. The source code is not in this repository.
 
+## [1.4.7] - 2026-12-31
+
+- Match start: the blocks of the game screen are printed from the top down and the board lands with a shake (`MatchIntroFx`, `MatchIntro.shader`, `attax_build_match_intro`). Offline one of three looks at random (squares, rows, line) and the board opens behind a blue wave; online the whole screen is one sheet and the wave runs at the landing. The light follows the real shapes of the screen (`CanvasShapeCapture`). Not on restart, with "Shakes and flashes" off or on Low graphics; a tap skips it.
+- Match start: voids, blocked cells and starting chips appear at the same time (`AtaxxAnimationsService.PlayBoardFill`), not one after another.
+- The match clock starts after the whole start animation, not before it (`MatchTimerService`).
+- The code rain behind the board falls 1.5 times slower, so its small letters move like those behind the result banner (`DigitalRainPresets` `timeFactor`).
+- Clean-up after a PVS-Studio run: the two online reconnect scenarios now really reconnect (`DropAndRecover` passed without it); an abandoned online connection attempt no longer hides its error; tests that could pass without checking, dead code and undisposed `SerializedObject`s in editor tools are fixed; `Tools/pvs-studio.pvsconfig` leaves plugins and four noisy rules out of the next report.
+- Browser: the main menu no longer shows Rate us, which did nothing there (`RatePromptRules.ShowsRateButton`).
+- Tooling: the Kilo guard (`.kilo/plugin/attax-guard.ts`) can switch each gate off in `.kilo/attax-guard.json` and reads its memory hint from there; no change in the game.
+- Docs: the public articles, their pages, scripts and writing skills moved from `docs/articles` and `.agents/skills` to the portal repo (`evialdevportal/articles`); no change in the game.
+- Docs: the public game description no longer lists AI vs AI, a mode only the developer can open; no change in the game.
+- The Unity Editor no longer records or sends gameplay telemetry (`TelemetryService.BeginSession`); the `sendInEditor` switch is gone. Builds send it as before.
+- CI: an Android run without a build type makes the test build and then, if it succeeded, the release build (`build_type: both`). The VM starts the runner again for the second job (`ci/runner/second_job.sh`). `versionCode` is now the run number x 2, a release adds 1.
+
 ## [1.4.6] - 2026-12-29
 
 ### Added
